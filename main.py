@@ -1,5 +1,6 @@
 import csv
 import visualization
+import json
 from inspect import Parameter
 
 
@@ -53,7 +54,6 @@ def filter_laps(lap_info,max_dif):
         if dif <= max_dif:
             proccessed_laps.append(lap_info[i])
     return proccessed_laps
-
 
 def mse(real, predicted):
     total_error = 0
@@ -183,6 +183,10 @@ def train(lap_info,learning_rate,epochs):
 
     return weight, bias, loss_history
 
+def save_parameters(weight,bias,learning_rate,epochs,train_laps,train_mse,version):
+
+    parameters = [weight,bias,learning_rate,epochs]
+
 lap_info = data("stints.csv","laps.csv")
 lap_info = split_data(lap_info,0.8)
 filtered_laps = (filter_laps(lap_info[0],3))
@@ -192,7 +196,7 @@ print(evaluate(filtered_laps,lap_info[1],parameters[0],parameters[1]))
 prediction = model(parameters[0],parameters[1],lap_info[1])
 base = baseline(filtered_laps,lap_info[1])
 
-visualization.plot_predictions(lap_info[1],prediction,base)
+visualization.dashboard(parameters[2],filtered_laps,lap_info[1],parameters[0],parameters[1],prediction,base)
 
 #No filter | Epoch99900 | MSE: 17.366135327285416 | Weight: 0.023909446068483633 | Bias: 98.17943903436989
 #3% filter | Epoch99900 | MSE: 1.715751543825106 | Weight: 0.09208261151960741 | Bias: 96.88346500598104
