@@ -59,6 +59,29 @@ def mse(real, predicted):
     total_error = total_error/len(real)
     return total_error
 
+def mae(real, predicted):
+    total_error = 0
+    for i in range(len(real)):
+        total_error=total_error+abs(real[i]-predicted[i])
+    total_error = total_error/len(real)
+    return total_error
+
+def rmse(real, predicted):
+    error = mse(real, predicted) ** 0.5
+    return error
+
+def r_squared(real, predicted):
+    residual_error = mse(real, predicted) * len(real)
+    total_error = 0
+    media = 0
+    for i in range(len(real)):
+        media = media + real[i]
+    media = media / len(real)
+    for i in range(len(real)):
+        total_error = total_error + ((real[i] - media) ** 2)
+    r = 1 - (residual_error / total_error)
+    return r
+
 def weight_gradient(real, predicted,tire_age):
     error = []
     all = []
@@ -82,6 +105,47 @@ def bias_gradient(real, predicted):
     total_product = total_product / len(real)
     db = 2 * total_product
     return db
+
+def split_data(lap_info,train_ratio):
+    if train_ratio >= 1 or train_ratio <= 0:
+        print("Error: The training ratio is at 0% or 100%")
+    train_data = []
+    test_data = []
+    split = int(len(lap_info) * train_ratio)
+    for i in range(len(lap_info)):
+        if i < split:
+            train_data.append(lap_info[i])
+        else:
+            test_data.append(lap_info[i])
+    return train_data, test_data
+
+def baseline(train_data,test_data):
+    x = 0
+    predictions = []
+    for i in range(len(train_data)):
+        x = x + train_data[i][3]
+    x = x / len(train_data)
+    for i in range(len(test_data)):
+        predictions.append(x)
+    return predictions
+
+def evaluate(train_data,test_data,weight,bias):
+    real = []
+    for i in range(len(test_data)):
+        real.append(test_data[i][3])
+    predictions = model(weight,bias,test_data)
+    base = baseline(train_data,test_data)
+    model_mse = mae(real,predictions)
+    model_mae = mae(real,predictions)
+    model_rmse = rmse(real,predictions)
+    model_r_squared = r_squared(real,predictions)
+    base_mse = mse(real,predictions)
+    base_mae = mae(real,predictions)
+    base_rmse = rmse(real,predictions)
+    base_r_squared = r_squared(real,predictions)
+    improvement = ((base_mse - model_mse) / 2) * 100
+
+
 
 def model(weight,bias,lap_info):
     compound_age = []
