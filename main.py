@@ -1,4 +1,5 @@
 import csv
+import visualization
 from inspect import Parameter
 
 
@@ -187,6 +188,11 @@ lap_info = split_data(lap_info,0.8)
 filtered_laps = (filter_laps(lap_info[0],3))
 parameters = train(filtered_laps,0.0001,500000)
 print(evaluate(filtered_laps,lap_info[1],parameters[0],parameters[1]))
+
+prediction = model(parameters[0],parameters[1],lap_info[1])
+base = baseline(filtered_laps,lap_info[1])
+
+visualization.plot_predictions(lap_info[1],prediction,base)
 
 #No filter | Epoch99900 | MSE: 17.366135327285416 | Weight: 0.023909446068483633 | Bias: 98.17943903436989
 #3% filter | Epoch99900 | MSE: 1.715751543825106 | Weight: 0.09208261151960741 | Bias: 96.88346500598104
