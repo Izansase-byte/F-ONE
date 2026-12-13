@@ -41,15 +41,15 @@ def filter_laps(lap_info,max_dif):
     if len(lap_times) % 2 != 0:
         median = lap_times[int(round(len(lap_times) / 2,1))]
     elif len(lap_times) % 2 == 0:
-        for i in range(len(lap_times)):
-            median = median + lap_times[i]
-        median = median / len(lap_times)
+        median = lap_times[int(round(len(lap_times) / 2,1))] + lap_times[int(round(len(lap_times) / 2)) -1]
+        median = median / 2
     for i in range(len(lap_times)):
-        dif = abs(lap_times[i] - median)
+        dif = abs(lap_info[i][3] - median)
         dif = dif / median
         dif = dif * 100
         if dif <= max_dif:
             proccessed_laps.append(lap_info[i])
+    return proccessed_laps
 
 
 def mse(real, predicted):
@@ -115,6 +115,11 @@ def train(lap_info,learning_rate,epochs):
 
     return weight, bias, loss_history
 
-lap_info = data("stints.csv","laps.csv",3)
+lap_info = data("stints.csv","laps.csv")
+lap_info = filter_laps(lap_info,1)
 model_test = []
 model_test.append(train(lap_info,0.0001,100000))
+
+#No filter | Epoch99900 | MSE: 17.366135327285416 | Weight: 0.023909446068483633 | Bias: 98.17943903436989
+#3% filter | Epoch99900 | MSE: 1.715751543825106 | Weight: 0.09208261151960741 | Bias: 96.88346500598104
+#1% filter | Epoch99900 | MSE: 0.3032167559361774 | Weight: 0.050866171903077254 | Bias: 97.20876603223728
