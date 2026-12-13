@@ -1,4 +1,6 @@
 import csv
+from inspect import Parameter
+
 
 def data(stints,laps):
     stints = open(stints, "r")
@@ -135,16 +137,17 @@ def evaluate(train_data,test_data,weight,bias):
         real.append(test_data[i][3])
     predictions = model(weight,bias,test_data)
     base = baseline(train_data,test_data)
-    model_mse = mae(real,predictions)
+    model_mse = mse(real,predictions)
     model_mae = mae(real,predictions)
     model_rmse = rmse(real,predictions)
     model_r_squared = r_squared(real,predictions)
-    base_mse = mse(real,predictions)
-    base_mae = mae(real,predictions)
-    base_rmse = rmse(real,predictions)
-    base_r_squared = r_squared(real,predictions)
-    improvement = ((base_mse - model_mse) / 2) * 100
-
+    base_mse = mse(real,base)
+    base_mae = mae(real,base)
+    base_rmse = rmse(real,base)
+    base_r_squared = r_squared(real,base)
+    improvement = ((base_mse - model_mse) / base_mse) * 100
+    metrics = [model_mse,model_mae,model_rmse,model_r_squared,base_mse,base_mae,base_rmse,base_r_squared,improvement]
+    return metrics
 
 
 def model(weight,bias,lap_info):
@@ -153,7 +156,7 @@ def model(weight,bias,lap_info):
     for i in range(len(lap_info)):
         compound_age.append(lap_info[i][2])
     for i in range(len(compound_age)):
-        x = compound_age[i]*weight + bias
+        x = compound_age[i] * weight + bias
         lap_prediction.append(x)
     return lap_prediction
 
@@ -180,9 +183,10 @@ def train(lap_info,learning_rate,epochs):
     return weight, bias, loss_history
 
 lap_info = data("stints.csv","laps.csv")
-lap_info = filter_laps(lap_info,1)
-model_test = []
-model_test.append(train(lap_info,0.0001,100000))
+lap_info = split_data(lap_info,0.8)
+filtered_laps = (filter_laps(lap_info[0],3))
+parameters = train(filtered_laps,0.0001,500000)
+print(evaluate(filtered_laps,lap_info[1],parameters[0],parameters[1]))
 
 #No filter | Epoch99900 | MSE: 17.366135327285416 | Weight: 0.023909446068483633 | Bias: 98.17943903436989
 #3% filter | Epoch99900 | MSE: 1.715751543825106 | Weight: 0.09208261151960741 | Bias: 96.88346500598104
