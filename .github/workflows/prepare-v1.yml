@@ -1,0 +1,63 @@
+name: Prepare F-ONE v1.0.0
+on:
+  push:
+    branches: [release/v1.0.0]
+permissions:
+  contents: read
+env:
+  SOURCE: f00fdad931f86cd49566eea77d12aabfebf7037f
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install matplotlib pyinstaller
+      - run: python -m PyInstaller --onefile --name F-ONE main.py
+      - shell: bash
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          cp laps.csv stints.csv README.md dist/
+          cd dist
+          ./F-ONE --help
+          ./F-ONE train --epochs 100
+          rm -f parameters.json
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m zipfile -c ../F-ONE-Windows-X64.zip F-ONE.exe *.csv README.md
+          else
+            tar czf "../F-ONE-$RUNNER_OS-$RUNNER_ARCH.tar.gz" F-ONE *.csv README.md
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.os }}
+          path: |
+            F-ONE-*.zip
+            F-ONE-*.tar.gz
+          if-no-files-found: error
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packages
+          sha256sum F-ONE-* > SHA256SUMS.txt
+          gh release create v1.0.0 --draft --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --title "F-ONE v1.0.0 — Linear Regression Prototype" --notes 'Predict F1 lap times from tyre age using linear regression and gradient descent implemented from scratch. Train on sector times and tyre stints, compare results with a baseline and save model parameters as JSON.
+
+          Extract the archive for your platform and open a terminal in the extracted directory. Run `./F-ONE train` (Windows: `.\F-ONE.exe train`) with the included sample CSV files. Use `--help` to explore the CLI. No separate Python installation is required.' F-ONE-* SHA256SUMS.txt
