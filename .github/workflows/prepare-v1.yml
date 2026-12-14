@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install matplotlib pyinstaller
-      - run: python -m PyInstaller --onefile --name F-ONE main.py
+      - run: python -m PyInstaller --python-option "X utf8" --onefile --name F-ONE main.py
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
