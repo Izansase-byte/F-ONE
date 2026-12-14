@@ -1,6 +1,7 @@
 import csv
 import visualization
 import json
+import cli
 from inspect import Parameter
 
 
@@ -185,9 +186,39 @@ def train(lap_info,learning_rate,epochs):
 
 def save_parameters(weight,bias,learning_rate,epochs,train_laps,train_mse,version):
 
-    parameters = [weight,bias,learning_rate,epochs]
+    with open('parameters.json', 'w') as file:
+        parameters = {
+            "weight": weight,
+            "bias": bias,
+            "learning_rate": learning_rate,
+            "epochs": epochs,
+            "train_laps": train_laps,
+            "train_mse": train_mse,
+            "version": version
+        }
+        json.dump(parameters, file, indent=4, allow_nan=False)
 
-lap_info = data("stints.csv","laps.csv")
+def load_parameters():
+    with open('parameters.json', 'r') as file:
+        parameters = json.load(file)
+
+    return parameters
+
+def main():
+    arguments = cli.parse_arguments()
+    match arguments.command:
+        case "train":
+            lap_info = data("stints.csv", "laps.csv")
+
+
+        #case "predict":
+
+        #case "evaluate":
+
+        #case "dashboard":
+
+
+
 lap_info = split_data(lap_info,0.8)
 filtered_laps = (filter_laps(lap_info[0],3))
 parameters = train(filtered_laps,0.0001,500000)
