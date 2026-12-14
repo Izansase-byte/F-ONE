@@ -34,25 +34,25 @@ def parse_arguments():
     help="Dashboard",
     )
 
-    train_parser.add_argument(
+    parser.add_argument(
     "--epochs",
-    type=int,
-    default=200000,
-    help="Number of epochs for model training",
+        type=int,
+        default=200000,
+        help="Number of epochs for model training",
     )
-    train_parser.add_argument(
+    parser.add_argument(
     "--lr",
     type=float,
     default=0.0001,
     help="Learning rate for model training",
     )
-    train_parser.add_argument(
+    parser.add_argument(
     "--filter",
     type=float,
     default=3.0,
     help="Filter value for model training",
     )
-    train_parser.add_argument(
+    parser.add_argument(
     "--ratio"
     , type=float,
     default=0.8,
@@ -101,4 +101,17 @@ def parse_arguments():
     help="Show training progress",
     )
 
-    return parser.parse_args()
+    arguments = parser.parse_args()
+
+    if arguments.epochs <= 0:
+        parser.error("Epochs cannot be negative or zero")
+    elif arguments.lr <= 0:
+        parser.error("Learing rate cannot be negative or zero")
+    elif arguments.ratio <= 0 or arguments.ratio >= 1:
+        parser.error("Ratio must be between 0 and 1")
+    elif arguments.filter < 0:
+        parser.error("Filter value cannot be less than zero")
+    elif arguments.age < 0:
+        parser.error("Age value cannot be less than zero")
+
+    return arguments
