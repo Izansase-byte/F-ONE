@@ -1,9 +1,25 @@
 import visualization
 import cli
+import time
+import os
 from storage import save_parameters, load_parameters
 from data import data, filter_laps, split_data
 from model import model, train
 from evaluation import evaluate, baseline
+
+def banner():
+    print(r"""
+███████╗       ██████╗ ███╗   ██╗███████╗
+██╔════╝      ██╔═══██╗████╗  ██║██╔════╝
+█████╗  █████╗██║   ██║██╔██╗ ██║█████╗
+██╔══╝  ╚════╝██║   ██║██║╚██╗██║██╔══╝
+██║           ╚██████╔╝██║ ╚████║███████╗
+╚═╝            ╚═════╝ ╚═╝  ╚═══╝╚══════╝
+
+     Formula One Machine Learning
+     Linear Regression Prototype
+              v1.0.0
+    """)
 
 def main():
     arguments = cli.parse_arguments()
@@ -13,7 +29,7 @@ def main():
             lap_info = data(arguments.stints, arguments.laps)
             lap_info = split_data(lap_info, arguments.ratio)
             filtered_laps = (filter_laps(lap_info[0], arguments.filter))
-            parameters = train(filtered_laps, arguments.lr, arguments.epochs)
+            parameters = train(filtered_laps, arguments.lr, arguments.epochs,arguments.verbose)
             save_parameters(parameters[0],parameters[1],arguments.lr,arguments.epochs,len(filtered_laps),parameters[2][-1],version,arguments.save)
             print(f"MSE: {parameters[2][-1]} | Weight: {parameters[0]} | Bias: {parameters[1]}")
 
@@ -42,7 +58,7 @@ def main():
             lap_info = data(arguments.stints, arguments.laps)
             lap_info = split_data(lap_info, arguments.ratio)
             filtered_laps = (filter_laps(lap_info[0], arguments.filter))
-            parameters = train(filtered_laps, arguments.lr, arguments.epochs)
+            parameters = train(filtered_laps, arguments.lr, arguments.epochs,arguments.verbose)
             prediction = model(parameters[0],parameters[1],lap_info[1])
 
             base = baseline(filtered_laps,lap_info[1])
@@ -59,6 +75,9 @@ def main():
 
 
 if __name__ == "__main__":
+    banner()
+    time.sleep(3)
+    os.system("cls" if os.name == "nt" else "clear")
     main()
 
 #No filter | Epoch99900 | MSE: 17.366135327285416 | Weight: 0.023909446068483633 | Bias: 98.17943903436989

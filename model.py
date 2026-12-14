@@ -1,5 +1,4 @@
-from metrics import mse,mae,rmse,r_squared
-
+from metrics import mse
 def weight_gradient(real, predicted,tire_age):
     error = []
     all = []
@@ -34,7 +33,7 @@ def model(weight,bias,lap_info):
         lap_prediction.append(x)
     return lap_prediction
 
-def train(lap_info,learning_rate,epochs):
+def train(lap_info,learning_rate,epochs,x):
     weight = 0.0
     bias = 0.0
     real = []
@@ -51,7 +50,7 @@ def train(lap_info,learning_rate,epochs):
         db = bias_gradient(real,prediction)
         weight = weight - learning_rate * dw
         bias = bias - learning_rate * db
-        if i % 100 == 0:
+        if i % 100 == 0 and x == True:
             print(f"Epoch{i} | MSE: {loss} | Weight: {weight} | Bias: {bias}")
 
     return weight, bias, loss_history
