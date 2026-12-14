@@ -22,7 +22,18 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install matplotlib pyinstaller
       - run: python -m PyInstaller --onefile --name F-ONE main.py
-      - shell: bash
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item laps.csv,stints.csv,README.md -Destination dist
+          Set-Location dist
+          .\F-ONE.exe --help
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\F-ONE.exe --epochs 100 train
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive -Path F-ONE.exe,*.csv,README.md -DestinationPath ../F-ONE-Windows-X64.zip
+      - if: runner.os != 'Windows'
+        shell: bash
         env:
           PYTHONUTF8: '1'
         run: |
@@ -31,11 +42,7 @@ jobs:
           ./F-ONE --help
           ./F-ONE --epochs 100 train
           rm -f parameters.json
-          if [[ "$RUNNER_OS" == Windows ]]; then
-            python -m zipfile -c ../F-ONE-Windows-X64.zip F-ONE.exe *.csv README.md
-          else
-            tar czf "../F-ONE-$RUNNER_OS-$RUNNER_ARCH.tar.gz" F-ONE *.csv README.md
-          fi
+          tar czf "../F-ONE-$RUNNER_OS-$RUNNER_ARCH.tar.gz" F-ONE *.csv README.md
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.os }}
