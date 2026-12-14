@@ -29,7 +29,7 @@ jobs:
           cp laps.csv stints.csv README.md dist/
           cd dist
           ./F-ONE --help
-          ./F-ONE train --epochs 100
+          ./F-ONE --epochs 100 train
           rm -f parameters.json
           if [[ "$RUNNER_OS" == Windows ]]; then
             python -m zipfile -c ../F-ONE-Windows-X64.zip F-ONE.exe *.csv README.md
