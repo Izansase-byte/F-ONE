@@ -41,7 +41,11 @@ jobs:
           cp README.md START.txt laps.csv stints.csv parameters.json myplot.png "$NAME/"
           "./$NAME/F-ONE" predict --age 15
           "./$NAME/F-ONE" evaluate
-          python -c "import shutil,os; n=os.environ['NAME']; shutil.make_archive(n,'zip','.',n)"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            python -c "import shutil,os; n=os.environ['NAME']; shutil.make_archive(n,'zip','.',n)"
+          else
+            zip -qry "$NAME.zip" "$NAME"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.NAME }}
