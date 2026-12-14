@@ -1,0 +1,18 @@
+F-ONE | Linear Regression Prototype
+
+Extract the entire folder first. Double-click F-ONE (F-ONE.exe on Windows).
+A terminal opens while the dashboard trains on the included example.
+Keep the CSV files next to the executable. No Python installation needed.
+
+From a terminal in this folder (Windows PowerShell uses .\F-ONE.exe):
+./F-ONE predict --age 15
+./F-ONE evaluate
+./F-ONE --epochs 200000 --save experiment.json train
+./F-ONE --model experiment.json predict --age 15
+./F-ONE dashboard
+
+Global options go before the command. The dashboard retrains, while predict
+and evaluate load the saved model. Training without --save writes parameters.json
+in the current directory and can overwrite an existing model.
+The included model was trained for 500000 epochs. The default is 200000.
+Example data from OpenF1. This educational model uses tyre age alone.

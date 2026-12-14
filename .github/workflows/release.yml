@@ -1,0 +1,62 @@
+name: Build F-ONE
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release/f-one-v1.0.0']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, target: macOS-arm64}
+          - {os: macos-15-intel, target: macOS-x64}
+          - {os: windows-latest, target: Windows-x64}
+          - {os: ubuntu-22.04, target: Linux-x64}
+    runs-on: ${{ matrix.os }}
+    env:
+      NAME: F-ONE-${{ matrix.target }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+      - run: python -m pip install matplotlib pyinstaller
+      - run: |
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            python -m PyInstaller --onedir --name F-ONE release_entry.py
+            mv dist/F-ONE "$NAME"
+          else
+            python -m PyInstaller --onefile --name F-ONE release_entry.py
+            mkdir "$NAME"
+            cp dist/F-ONE* "$NAME/"
+          fi
+          cp README.md START.txt laps.csv stints.csv parameters.json myplot.png "$NAME/"
+          "./$NAME/F-ONE" predict --age 15
+          "./$NAME/F-ONE" evaluate
+          python -c "import shutil,os; n=os.environ['NAME']; shutil.make_archive(n,'zip','.',n)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: '*.zip'
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/release/f-one-v1.0.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - run: gh release create v1.0.0 ./*.zip --draft --target "$GITHUB_SHA" --title "F-ONE v1.0.0" --notes "Extract the full folder and open F-ONE to run the dashboard. Includes sample data and a trained model. No Python installation needed."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
