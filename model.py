@@ -24,33 +24,76 @@ def bias_gradient(real, predicted):
     return db
 
 def model(weight,bias,lap_info):
+    x = []
     compound_age = []
+    lap_number = []
+    soft = []
+    medium = []
     lap_prediction = []
     for i in range(len(lap_info)):
         compound_age.append(lap_info[i][2])
+        lap_number.append(lap_info[i][0])
+        if lap_info[i][1] == "SOFT":
+            soft.append(1)
+            medium.append(0)
+        elif lap_info[i][1] == "MEDIUM":
+            soft.append(0)
+            medium.append(1)
+        else:
+            soft.append(0)
+            medium.append(0)
     for i in range(len(compound_age)):
-        x = compound_age[i] * weight + bias
+        x = compound_age[i] * weight[0]
+        x = x + lap_number[i] * weight[1]
+        x = x + soft[i] * weight[2]
+        x = x + medium[i] * weight[3]
+        x = x + bias
         lap_prediction.append(x)
     return lap_prediction
 
 def train(lap_info,learning_rate,epochs,x):
-    weight = 0.0
+    weight = []
+    dw = []
     bias = 0.0
     real = []
     tire_age = []
+    lap_number = []
+    soft = []
+    medium = []
     loss_history = []
     for i in range(len(lap_info)):
         real.append(lap_info[i][3])
         tire_age.append(lap_info[i][2])
+        lap_number.append(lap_info[i][0])
+        if lap_info[i][1] == "SOFT":
+            soft.append(1)
+            medium.append(0)
+        elif lap_info[i][1] == "MEDIUM":
+            soft.append(0)
+            medium.append(1)
+        else:
+            soft.append(0)
+            medium.append(0)
+    for i in range(5):
+        dw.append(0.0)
+        weight.append(0.0)
     for i in range(epochs):
         prediction = model(weight,bias,lap_info)
         loss = mse(real,prediction)
         loss_history.append(loss)
-        dw = weight_gradient(real,prediction,tire_age)
         db = bias_gradient(real,prediction)
-        weight = weight - learning_rate * dw
+        for i in weight:
+            dw[i] = weight_gradient(real,prediction,i)
+        for i in range(len(weight)):
+            weight[i] = weight[i] - learning_rate * dw
         bias = bias - learning_rate * db
         if i % 100 == 0 and x == True:
-            print(f"Epoch{i} | MSE: {loss} | Weight: {weight} | Bias: {bias}")
+            print(f"Epoch{i} | MSE: {loss} | Weights: {weight} | Bias: {bias}")
 
     return weight, bias, loss_history
+
+# Weight1: Compound age
+# Weight2: Lap
+# Weight3: Soft compound
+# Weight 4 Medium compound
+# If it uses any other compound (normally hard compound) it will with the soft and medium = 0

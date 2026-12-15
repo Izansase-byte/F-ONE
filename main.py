@@ -1,11 +1,12 @@
-import visualization
 import cli
 import time
 import os
+import visualization
 from storage import save_parameters, load_parameters
 from data import data, filter_laps, split_data
 from model import model, train
 from evaluation import evaluate, baseline
+
 
 def banner():
     print(r"""
@@ -49,8 +50,8 @@ def main():
             filtered_laps = (filter_laps(lap_info[0], arguments.filter))
             metrics = evaluate(filtered_laps,lap_info[1],parameters['weight'],parameters['bias'])
             print(f"""
-            Model: MSE: {metrics[0]} | MAE: {metrics[1]} | RMSE: {metrics[2]} | R_squared: {metrics[3]} 
-            Baseline: MSE: {metrics[4]} | MAE: {metrics[5]} | RMSE: {metrics[6]} | R_squared: {metrics[7]} 
+            Model: MSE: {metrics[0]} | MAE: {metrics[1]} | RMSE: {metrics[2]} | R_squared: {metrics[3]}
+            Baseline: MSE: {metrics[4]} | MAE: {metrics[5]} | RMSE: {metrics[6]} | R_squared: {metrics[7]}
             Improvement from baseline to model: {metrics[8]} """)
 
         case "dashboard":
