@@ -74,7 +74,7 @@ def train(lap_info,learning_rate,epochs,x):
         else:
             soft.append(0)
             medium.append(0)
-    for i in range(5):
+    for i in range(4):
         dw.append(0.0)
         weight.append(0.0)
     for i in range(epochs):
@@ -82,14 +82,15 @@ def train(lap_info,learning_rate,epochs,x):
         loss = mse(real,prediction)
         loss_history.append(loss)
         db = bias_gradient(real,prediction)
-        for i in weight:
-            dw[i] = weight_gradient(real,prediction,i)
-        for i in range(len(weight)):
-            weight[i] = weight[i] - learning_rate * dw
+        dw[0] = weight_gradient(real,prediction,tire_age)
+        dw[1] = weight_gradient(real,prediction,lap_number)
+        dw[2] = weight_gradient(real,prediction,soft)
+        dw[3] = weight_gradient(real,prediction,medium)
+        for j in range(len(weight)):
+            weight[j] = weight[j] - learning_rate * dw[j]
         bias = bias - learning_rate * db
         if i % 100 == 0 and x == True:
             print(f"Epoch{i} | MSE: {loss} | Weights: {weight} | Bias: {bias}")
-
     return weight, bias, loss_history
 
 # Weight1: Compound age

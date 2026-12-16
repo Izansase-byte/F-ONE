@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import model 
 
 def ax_loss(loss_history, ax):
     ax.plot(loss_history, label="Training Loss")
@@ -17,6 +18,7 @@ def ax_regression(lap_info, weight, bias, ax):
     medium_time = []
     hard_age = []
     hard_time = []
+    info = []
     for i in range(len(lap_info)):
         if lap_info[i][1] == "SOFT":
             soft_age.append(lap_info[i][2])
@@ -31,11 +33,13 @@ def ax_regression(lap_info, weight, bias, ax):
     total_age = soft_age + medium_age + hard_age
     min_age = min(total_age)
     max_age = max(total_age)
-    min_y = weight * min_age + bias
-    max_y = weight * max_age + bias
+    print(min_age)
+    print(max_age)
+    info.append(model.model(weight,bias,lap_info))
+        
 
-    ax.plot([min_age, max_age], [min_y, max_y], color="blue", label="Linear Regression")
-    ax.set_title('F-ONE - LINEAR REGRESSION')
+    ax.plot([min_age, max_age], [ino], color="blue", label="Linear Regression")
+    ax.set_title('F-ONE - MULTIPLE LINEAR REGRESSION')
     ax.scatter(soft_age, soft_time, color="red", label="Soft")
     ax.scatter(medium_age, medium_time, color="yellow", label="Medium")
     ax.scatter(hard_age, hard_time, color="white", label="Hard", edgecolor="black")

@@ -64,6 +64,24 @@ def parse_arguments():
         required=True,
         help="Tire age for prediction of lap time",
     )
+    predict_parser.add_argument(
+        "--lap",
+        type=int,
+        required=True,
+        help="Actual lap for prediction of lap time",
+    )
+    predict_parser.add_argument(
+        "--soft",
+        default = 0,
+        type=int,
+        help="Soft tire indication for prediction of lap time",
+    )
+    predict_parser.add_argument(
+        "--medium",
+        default = 0,
+        type=int,
+        help="medium tire indication for prediction of lap time",
+    )
     parser.add_argument(
         "--model",
         type=str,

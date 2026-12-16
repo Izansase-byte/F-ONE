@@ -38,8 +38,8 @@ def main():
             parameters = load_parameters(arguments.model)
             weight = parameters['weight']
             bias = parameters['bias']
-            tire_age = arguments.age
-            lap = round(weight*tire_age + bias,3)
+            lap_info = [arguments.age,arguments.lap,arguments.soft,arguments.medium]
+            lap = model(weight,bias,lap_info)
             print(f"Lap time prediction: {lap}")
 
         case "evaluate":
