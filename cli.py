@@ -41,7 +41,7 @@ def parse_arguments():
         help="Saving the info for standarizating the data from a JSON file",
     )
     parser.add_argument(
-        "info",
+        "--info",
         type = str,
         default = "info.json",
         help = "Loading the info for standarizating the data from a JSON file"
@@ -144,7 +144,7 @@ def parse_arguments():
         parser.error("Filter value cannot be less than zero")
     elif arguments.command == "predict" and arguments.age < 0:
         parser.error("Age value cannot be less than zero")
-    elif arguments.medium == True and arguments.soft == True:
+    elif arguments.command == "predict" and arguments.medium and arguments.soft:
         parser.error("You can't have more than one tire compound")
 
     return arguments

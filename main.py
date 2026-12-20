@@ -6,7 +6,7 @@ import visualization
 from data import data, filter_laps, split_data
 from evaluation import baseline, evaluate
 from model import model, train
-from preprocessing import apply_standarization
+from preprocessing import apply_standarization, full_data_standarization
 from storage import load_info, load_parameters, save_parameters
 
 
@@ -31,9 +31,11 @@ def main():
     match arguments.command:
         case "train":
             lap_info = data(arguments.stints, arguments.laps)
-            info = lap_info[1]
-            lap_info = split_data(lap_info[0], arguments.ratio)
+            lap_info = split_data(lap_info, arguments.ratio)
+            
             filtered_laps = filter_laps(lap_info[0], arguments.filter)
+            
+            filtered_laps, info = full_data_standarization(filtered_laps)
             parameters = train(
                 filtered_laps, arguments.lr, arguments.epochs, arguments.verbose
             )
@@ -89,9 +91,8 @@ def main():
         case "dashboard":
             lap_info = data(arguments.stints, arguments.laps)
             info = load_info(arguments.info)
-            lap_info = apply_standarization(lap_info,info)
             lap_info = split_data(lap_info, arguments.ratio)
-            filtered_laps = filter_laps(lap_info[0], arguments.filter)
+            filtered_laps = filter_laps(apply_standarization(lap_info[0],info), arguments.filter)
             parameters = train(
                 filtered_laps, arguments.lr, arguments.epochs, arguments.verbose
             )

@@ -31,10 +31,9 @@ def data(stints,laps):
         if lap_starts != lap and lap_ends != lap :
             print(f"Lap: {lap} | Tire Compound: {tire_compound} | Tire age: {compound_lap} | Lap time: {lap_time}")
             proccessed_laps.append([lap, tire_compound, compound_lap, lap_time])
-    standard_processed_laps = full_data_standarization(proccessed_laps)
     stints.close()
     laps.close()
-    return standard_processed_laps[0], standard_processed_laps[1]
+    return proccessed_laps
 
 def filter_laps(lap_info,max_dif):
     if not lap_info:
