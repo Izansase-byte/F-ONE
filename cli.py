@@ -34,6 +34,13 @@ def parse_arguments():
         help="Dashboard",
     )
 
+    train_parser.add_argument(
+        "--save_info",
+        type = str,
+        default = "info.json",
+        help="Saving the info for standarizating the data from a JSON file",
+    )
+
     parser.add_argument(
         "--epochs",
         type=int,
@@ -120,7 +127,7 @@ def parse_arguments():
     )
 
     arguments = parser.parse_args()
-
+    
     if arguments.epochs <= 0:
         parser.error("Epochs cannot be negative or zero")
     elif arguments.lr <= 0 or not math.isfinite(arguments.lr):
@@ -131,5 +138,7 @@ def parse_arguments():
         parser.error("Filter value cannot be less than zero")
     elif arguments.command == "predict" and arguments.age < 0:
         parser.error("Age value cannot be less than zero")
+    elif arguments.medium == True and arguments.soft == True:
+        parser.error("You can't have more than one tire compound")
 
     return arguments

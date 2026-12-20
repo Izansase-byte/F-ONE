@@ -1,5 +1,7 @@
 import json
-def save_parameters(weight,bias,learning_rate,epochs,train_laps,train_mse,version,file):
+
+
+def save_parameters(weight,bias,learning_rate,epochs,train_laps,train_mse,version,file,file2,info):
 
     with open(file, 'w') as file:
         parameters = {
@@ -13,8 +15,17 @@ def save_parameters(weight,bias,learning_rate,epochs,train_laps,train_mse,versio
         }
         json.dump(parameters, file, indent=4, allow_nan=False)
 
+    with open(file2, 'w') as file2:
+        json.dump(info, file2, indent=4, allow_nan=False)
+    
 def load_parameters(file):
     with open(file, 'r') as file:
         parameters = json.load(file)
 
     return parameters
+
+def load_info(file2):
+    with open(file2, 'r') as file2:
+        info = json.load(file2)
+
+    return info
