@@ -40,6 +40,12 @@ def parse_arguments():
         default = "info.json",
         help="Saving the info for standarizating the data from a JSON file",
     )
+    parser.add_argument(
+        "info",
+        type = str,
+        default = "info.json",
+        help = "Loading the info for standarizating the data from a JSON file"
+    )
 
     parser.add_argument(
         "--epochs",

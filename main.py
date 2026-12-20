@@ -7,7 +7,7 @@ from data import data, filter_laps, split_data
 from evaluation import baseline, evaluate
 from model import model, train
 from preprocessing import apply_standarization
-from storage import load_parameters, save_parameters
+from storage import load_info, load_parameters, save_parameters
 
 
 def banner():
@@ -47,7 +47,7 @@ def main():
                 version,
                 arguments.save,
                 arguments.save_info,
-                info
+                info,
             )
             print(
                 f"MSE: {parameters[2][-1]} | Weight: {parameters[0]} | Bias: {parameters[1]}"
@@ -55,6 +55,7 @@ def main():
 
         case "predict":
             parameters = load_parameters(arguments.model)
+            info = load_info(arguments.info)
             weight = parameters["weight"]
             bias = parameters["bias"]
             lap_info = []
@@ -72,9 +73,11 @@ def main():
 
         case "evaluate":
             parameters = load_parameters(arguments.model)
+            info = load_info(arguments.info)
             lap_info = data(arguments.stints, arguments.laps)
             lap_info = split_data(lap_info, arguments.ratio)
             filtered_laps = filter_laps(lap_info[0], arguments.filter)
+            filtered_laps = apply_standarization(filtered_laps,info)
             metrics = evaluate(
                 filtered_laps, lap_info[1], parameters["weight"], parameters["bias"]
             )
@@ -85,6 +88,8 @@ def main():
 
         case "dashboard":
             lap_info = data(arguments.stints, arguments.laps)
+            info = load_info(arguments.info)
+            lap_info = apply_standarization(lap_info,info)
             lap_info = split_data(lap_info, arguments.ratio)
             filtered_laps = filter_laps(lap_info[0], arguments.filter)
             parameters = train(
