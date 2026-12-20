@@ -72,14 +72,14 @@ def parse_arguments():
     )
     predict_parser.add_argument(
         "--soft",
-        default = 0,
-        type=int,
+        action="store_true",
+        default = False,
         help="Soft tire indication for prediction of lap time",
     )
     predict_parser.add_argument(
         "--medium",
-        default = 0,
-        type=int,
+        action="store_true",
+        default = False,
         help="medium tire indication for prediction of lap time",
     )
     parser.add_argument(

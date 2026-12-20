@@ -46,7 +46,7 @@ def filter_laps(lap_info,max_dif):
         median = lap_times[int(round(len(lap_times) / 2,1))] + lap_times[int(round(len(lap_times) / 2)) -1]
         median = median / 2
     if median <= 0:
-        raise("Error: The median lap time cannot be less than 0")
+        raise ValueError("Error: The median lap time cannot be less than 0")
     for i in range(len(lap_times)):
         dif = abs(lap_info[i][3] - median)
         dif = dif / median
@@ -54,25 +54,25 @@ def filter_laps(lap_info,max_dif):
         if dif <= max_dif:
             proccessed_laps.append(lap_info[i])
         if len(proccessed_laps) == 0:
-            raise("Error: The filter emptied the list")
+            raise ValueError("Error: The filter emptied the list")
         if max_dif <= 0:
-            raise("It needs to have different laps")
+            raise ValueError("It needs to have different laps")
     return proccessed_laps
 
 def split_data(lap_info,train_ratio):
     if train_ratio >= 1 or train_ratio <= 0:
-        raise("Error: The training ratio is at 0% or 100%")
+        raise ValueError("Error: The training ratio is at 0% or 100%")
     elif len(lap_info) < 2:
-        raise("Error: You need more laps")
+        raise ValueError("Error: You need more laps")
     elif train_ratio < 0 or train_ratio >= 1:
-        raise("Error: The training ratio has to be between 0 and 1")
+        raise ValueError("Error: The training ratio has to be between 0 and 1")
     train_data = []
     test_data = []
     split = int(len(lap_info) * train_ratio)
     if split == 0:
-        raise("Error: The training list is empty")
+        raise ValueError("Error: The training list is empty")
     elif split >= len(lap_info):
-        raise("Error: The test list is empty")
+        raise ValueError("Error: The test list is empty")
     for i in range(len(lap_info)):
         if i < split:
             train_data.append(lap_info[i])

@@ -1,11 +1,12 @@
-import cli
-import time
 import os
+import time
+
+import cli
 import visualization
-from storage import save_parameters, load_parameters
 from data import data, filter_laps, split_data
+from evaluation import baseline, evaluate
 from model import model, train
-from evaluation import evaluate, baseline
+from storage import load_parameters, save_parameters
 
 
 def banner():
@@ -38,7 +39,14 @@ def main():
             parameters = load_parameters(arguments.model)
             weight = parameters['weight']
             bias = parameters['bias']
-            lap_info = [arguments.age,arguments.lap,arguments.soft,arguments.medium]
+            lap_info = []
+            if arguments.soft == 1:
+                tire_compound = "SOFT"
+            elif arguments.medium == 1:
+                tire_compound = "MEDIUM"
+            else:
+                tire_compound = "HARD"
+            lap_info.append([arguments.lap,tire_compound,arguments.age])
             lap = model(weight,bias,lap_info)
             print(f"Lap time prediction: {lap}")
 

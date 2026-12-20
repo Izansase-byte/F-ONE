@@ -1,12 +1,14 @@
 import matplotlib.pyplot as plt
-import model 
+
+import model
+
 
 def ax_loss(loss_history, ax):
     ax.plot(loss_history, label="Training Loss")
-    ax.set_title('F-ONE - TRAINING LOSS')
-    ax.set_xlabel('Epoch')
-    ax.set_ylabel('MSE')
-    ax.set_yscale('log')
+    ax.set_title("F-ONE - TRAINING LOSS")
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("MSE")
+    ax.set_yscale("log")
     ax.legend()
     ax.grid(True)
 
@@ -30,21 +32,29 @@ def ax_regression(lap_info, weight, bias, ax):
             hard_age.append(lap_info[i][2])
             hard_time.append(lap_info[i][3])
 
-    total_age = soft_age + medium_age + hard_age
-    min_age = min(total_age)
-    max_age = max(total_age)
-    print(min_age)
-    print(max_age)
-    info.append(model.model(weight,bias,lap_info))
-        
+    fixed_lap = 30
 
-    ax.plot([min_age, max_age], [ino], color="blue", label="Linear Regression")
-    ax.set_title('F-ONE - MULTIPLE LINEAR REGRESSION')
+    for compound, ages, color in [
+        ("SOFT", soft_age, "red"),
+        ("MEDIUM", medium_age, "gold"),
+        ("HARD", hard_age, "black"),
+    ]:
+        if not ages:
+            continue
+
+        x = [min(ages), max(ages)]
+
+        samples = [[fixed_lap, compound, age, 0] for age in x]
+
+        y = model.model(weight, bias, samples)
+
+        ax.plot(x, y, color=color, label=f"{compound} regression")
+    ax.set_title("F-ONE - MULTIPLE LINEAR REGRESSION")
     ax.scatter(soft_age, soft_time, color="red", label="Soft")
     ax.scatter(medium_age, medium_time, color="yellow", label="Medium")
     ax.scatter(hard_age, hard_time, color="white", label="Hard", edgecolor="black")
-    ax.set_xlabel('Tire Age (laps)')
-    ax.set_ylabel('Lap Time (seconds)')
+    ax.set_xlabel("Tire Age (laps)")
+    ax.set_ylabel("Lap Time (seconds)")
     ax.legend()
     ax.grid(True)
 
@@ -58,9 +68,9 @@ def ax_predictions(real, predictions, base, ax):
     ax.plot(lap_length, real_lap_times, label="Real Lap Time", color="blue")
     ax.plot(lap_length, predictions, label="Predicted Lap Time", color="red")
     ax.plot(lap_length, base, label="BaseLine Lap Time", color="green")
-    ax.set_title('F-ONE - PREDICTIONS')
-    ax.set_xlabel('Lap')
-    ax.set_ylabel('Lap Time (seconds)')
+    ax.set_title("F-ONE - PREDICTIONS")
+    ax.set_xlabel("Lap")
+    ax.set_ylabel("Lap Time (seconds)")
     ax.legend()
     ax.grid(True)
 
@@ -76,19 +86,19 @@ def ax_residuals(real, predictions, base, ax):
     ax.scatter(lap_numbers, model_errors, color="red", label="Model")
     ax.scatter(lap_numbers, base_errors, color="green", label="Base")
     ax.axhline(y=0, color="black", linestyle="--")
-    ax.set_title('F-ONE - ERRORS')
-    ax.set_xlabel('Lap')
-    ax.set_ylabel('Prediction Error (s)')
+    ax.set_title("F-ONE - ERRORS")
+    ax.set_xlabel("Lap")
+    ax.set_ylabel("Prediction Error (s)")
     ax.legend()
     ax.grid(True)
 
 
-def dashboard(loss_history,train_data,test_data,weight,bias,predictions,base):
-    fig, axes = plt.subplots(2,2,figsize = (14,9))
-    ax_loss(loss_history,axes[0,0])
-    ax_regression(train_data,weight,bias,axes[0,1])
-    ax_predictions(test_data,predictions,base,axes[1,0])
-    ax_residuals(test_data,predictions,base,axes[1,1])
-    fig.suptitle('F-ONE - DASHBOARD')
+def dashboard(loss_history, train_data, test_data, weight, bias, predictions, base):
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+    ax_loss(loss_history, axes[0, 0])
+    ax_regression(train_data, weight, bias, axes[0, 1])
+    ax_predictions(test_data, predictions, base, axes[1, 0])
+    ax_residuals(test_data, predictions, base, axes[1, 1])
+    fig.suptitle("F-ONE - DASHBOARD")
     fig.tight_layout()
     plt.show()
