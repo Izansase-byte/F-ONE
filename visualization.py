@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 
 import model
-
+from preprocessing import full_data_standarization
 
 def ax_loss(loss_history, ax):
     ax.plot(loss_history, label="Training Loss")
@@ -46,7 +46,11 @@ def ax_regression(lap_info, weight, bias, ax):
 
         samples = [[fixed_lap, compound, age, 0] for age in x]
 
-        y = model.model(weight, bias, samples)
+        samples = full_data_standarization(samples)
+
+
+
+        y = model.model(weight, bias, samples[0])
 
         ax.plot(x, y, color=color, label=f"{compound} regression")
     ax.set_title("F-ONE - MULTIPLE LINEAR REGRESSION")

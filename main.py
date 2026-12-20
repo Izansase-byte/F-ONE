@@ -80,8 +80,10 @@ def main():
             lap_info = split_data(lap_info, arguments.ratio)
             filtered_laps = filter_laps(lap_info[0], arguments.filter)
             filtered_laps = apply_standarization(filtered_laps,info)
+            test_filtered_laps = filter_laps(lap_info[1], arguments.filter)
+            test_filtered_laps = apply_standarization(test_filtered_laps,info)
             metrics = evaluate(
-                filtered_laps, lap_info[1], parameters["weight"], parameters["bias"]
+                filtered_laps, test_filtered_laps, parameters["weight"], parameters["bias"]
             )
             print(f"""
             Model: MSE: {metrics[0]} | MAE: {metrics[1]} | RMSE: {metrics[2]} | R_squared: {metrics[3]}
@@ -96,7 +98,8 @@ def main():
             parameters = train(
                 filtered_laps, arguments.lr, arguments.epochs, arguments.verbose
             )
-            prediction = model(parameters[0], parameters[1], lap_info[1])
+            apply_standarization(lap_info[1],arguments.info)
+            prediction = model(parameters[0], parameters[1], apply_standarization(lap_info[1],arguments.info))
 
             base = baseline(filtered_laps, lap_info[1])
 
