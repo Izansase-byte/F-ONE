@@ -40,6 +40,25 @@ def parse_arguments():
         default = "info.json",
         help="Saving the info for standarizating the data from a JSON file",
     )
+    train_parser.add_argument(
+        "--early_stopping",
+        action = "store_true",
+        default = False,
+        help="Tyre indication for revhe t=====prediction of lap time",
+    )
+
+    train_parser.add_argument(
+        "--patience",
+        default=100,
+        type = int
+    )
+
+    train_parser.add_argument(
+        "--min-delta",
+        default=0.0000001,
+        type = float
+    )
+    
     parser.add_argument(
         "--info",
         type = str,

@@ -39,7 +39,7 @@ def main():
             
             filtered_laps, info = full_data_standarization(filtered_laps)
             parameters = train(
-                filtered_laps, arguments.lr, arguments.epochs, arguments.verbose
+                filtered_laps, arguments.lr, arguments.epochs, arguments.verbose, arguments.min_delta
             )
             save_parameters(
                 parameters[0],
@@ -99,7 +99,7 @@ def main():
             lap_info = split_data(lap_info, arguments.ratio)
             filtered_laps = filter_laps(apply_standarization(lap_info[0],info), arguments.filter)
             parameters = train(
-                filtered_laps, arguments.lr, arguments.epochs, arguments.verbose
+                filtered_laps, arguments.lr, arguments.epochs, arguments.verbose,arguments.min_delta
             )
             apply_standarization(lap_info[1],arguments.info)
             prediction = model(parameters[0], parameters[1], apply_standarization(lap_info[1],arguments.info))
@@ -114,6 +114,7 @@ def main():
                 parameters[1],
                 prediction,
                 base,
+                info
             )
 
 
