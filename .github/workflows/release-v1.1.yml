@@ -1,0 +1,91 @@
+name: Build and publish F-ONE v1.1.0
+on:
+  push:
+    branches: [release/v1.1.0]
+    paths: [.github/workflows/release-v1.1.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  SOURCE: 567ff83755fdc50817fe27cc9e106e41a335e9dd
+  PYTHONUTF8: '1'
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+      - run: python -m pip install numpy matplotlib pyinstaller
+      - run: python -m PyInstaller --clean --noconfirm --python-option "X utf8" --hidden-import matplotlib.backends.backend_agg --hidden-import matplotlib.backends.backend_tkagg --onefile --name F-ONE --distpath release-dist --workpath release-build main.py
+      - name: Smoke test executable and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp laps.csv stints.csv parameters.json info.json README.md release-dist/
+          cd release-dist
+          exe=./F-ONE
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=./F-ONE.exe; fi
+          export MPLBACKEND=Agg
+          "$exe" --help
+          "$exe" predict --lap 30 --age 15 --medium
+          "$exe" evaluate
+          "$exe" --epochs 1000 dashboard
+          "$exe" --epochs 100 --save smoke-model.json train --save_info smoke-info.json
+          "$exe" --model smoke-model.json --info smoke-info.json predict --lap 30 --age 15
+          rm smoke-model.json smoke-info.json
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -c "import shutil; shutil.make_archive('../F-ONE-Windows-X64','zip','.')"
+          else
+            tar czf "../F-ONE-$RUNNER_OS-$RUNNER_ARCH.tar.gz" F-ONE *.csv *.json README.md
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.os }}
+          path: |
+            F-ONE-*.zip
+            F-ONE-*.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packages
+          sha256sum F-ONE-* > SHA256SUMS.txt
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --title "F-ONE v1.1.0 — Multiple Linear Regression" --notes '## What is new
+          - Multiple linear regression using lap number, tyre age and compound indicators.
+          - NumPy-vectorized predictions, gradients and preprocessing.
+          - Saved feature standardization parameters.
+          - Updated dashboard with training loss, regression, predictions versus baseline, and residuals.
+          - Updated CLI and evaluation metrics.
+
+          ## Getting started
+          Extract the archive for your platform and open a terminal in the extracted directory. No separate Python installation is required.
+
+          `./F-ONE predict --lap 30 --age 15 --medium`
+          `./F-ONE evaluate`
+          `./F-ONE train`
+          `./F-ONE dashboard`
+
+          On Windows replace `./F-ONE` with `.\F-ONE.exe`. Keep the included CSV and JSON files together. The release includes the example model and standardization data.
+
+          This is an educational prototype; the supplied dataset covers a single driver and race. The experimental early-stopping logic is not yet validated. The banner may still show v1.0.0.' F-ONE-* SHA256SUMS.txt
