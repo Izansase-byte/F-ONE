@@ -1,5 +1,7 @@
 import csv
 
+import numpy as np
+
 from preprocessing import full_data_standarization
 
 
@@ -31,9 +33,10 @@ def data(stints,laps):
         if lap_starts != lap and lap_ends != lap :
             print(f"Lap: {lap} | Tire Compound: {tire_compound} | Tire age: {compound_lap} | Lap time: {lap_time}")
             proccessed_laps.append([lap, tire_compound, compound_lap, lap_time])
+    x = np.array(proccessed_laps)
     stints.close()
     laps.close()
-    return proccessed_laps
+    return x
 
 def filter_laps(lap_info,max_dif):
     if not lap_info:

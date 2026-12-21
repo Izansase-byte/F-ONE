@@ -1,3 +1,5 @@
+import numpy as np
+
 from metrics import mse
 
 
@@ -26,7 +28,6 @@ def bias_gradient(real, predicted):
     return db
 
 def model(weight,bias,lap_info):
-    x = []
     compound_age = []
     lap_number = []
     soft = []
@@ -45,12 +46,8 @@ def model(weight,bias,lap_info):
             soft.append(0)
             medium.append(0)
     for i in range(len(compound_age)):
-        x = compound_age[i] * weight[0]
-        x = x + lap_number[i] * weight[1]
-        x = x + soft[i] * weight[2]
-        x = x + medium[i] * weight[3]
-        x = x + bias
-        lap_prediction.append(x)
+        
+        lap_prediction = lap_info @ weight + bias
     return lap_prediction
 
 def train(lap_info,learning_rate,epochs,x):

@@ -1,29 +1,27 @@
+import numpy as np
+
 def mse(real, predicted):
-    total_error = 0
-    for i in range(len(real)):
-        total_error=total_error+(real[i]-predicted[i])**2
-    total_error = total_error/len(real)
-    return total_error
+    x = np.subtract(real,predicted)
+    x = x ** 2
+    x = np.mean(x)
+    return x
 
 def mae(real, predicted):
-    total_error = 0
-    for i in range(len(real)):
-        total_error=total_error+abs(real[i]-predicted[i])
-    total_error = total_error/len(real)
-    return total_error
+    x = np.subtract(real,predicted)
+    x = np.abs(x)
+    x = np.mean(x)
+    return x
 
 def rmse(real, predicted):
-    error = mse(real, predicted) ** 0.5
+    error = np.sqrt(mse(real, predicted))
     return error
 
 def r_squared(real, predicted):
-    residual_error = mse(real, predicted) * len(real)
-    total_error = 0
-    media = 0
-    for i in range(len(real)):
-        media = media + real[i]
-    media = media / len(real)
-    for i in range(len(real)):
-        total_error = total_error + ((real[i] - media) ** 2)
-    r = 1 - (residual_error / total_error)
+    real_mean = np.mean(real)
+    ss_res = np.subtract(real,predicted)
+    ss_res = np.sum(ss_res ** 2)
+    ss_tot =  real - real_mean
+    ss_tot = np.sum(ss_tot ** 2)
+    r = 1 - (ss_res / ss_tot)
+
     return r

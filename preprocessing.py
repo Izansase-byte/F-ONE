@@ -1,31 +1,10 @@
+import numpy as np
 
-
-def mean(data):
-   x = sum(data)
-   x = x / len(data)
-
-   return x
-
-
-def standard_deviation(data):
-    x = mean(data)
-    total = 0
-
-    for i in range(len(data)):
-        dev = data[i] - x
-        dev = dev**2
-        total = total + dev
-    total = total / len(data)
-    total = total**0.5
-    return total
 
 def standarization(data,mean0,standard):
-    total = []
-    for i in range(len(data)):
-        z = data[i] - mean0
-        z = z / standard
-        total.append(z)
-    return total
+    if standard == 0:
+        standard = 1.0
+    return np.subtract(data, mean0) / standard
 
 def full_data_standarization(data):
     tire_age = []
@@ -34,12 +13,15 @@ def full_data_standarization(data):
     for i in range(len(data)):
         lap.append(data[i][0])
         tire_age.append(data[i][2])
-        
-    tire_age_mean = mean(tire_age)
-    lap_mean = mean(lap)
 
-    tire_age_deviation = standard_deviation(tire_age)
-    lap_deviation = standard_deviation(lap)
+    tire_age = np.array(tire_age, dtype=float)
+    lap = np.array(lap, dtype=float)
+
+    tire_age_mean = np.mean(tire_age)
+    lap_mean = np.mean(lap)
+
+    tire_age_deviation = np.std(tire_age)
+    lap_deviation = np.std(lap)
 
     tire_age_standard = standarization(tire_age,tire_age_mean,tire_age_deviation)
     lap_standard = standarization(lap,lap_mean,lap_deviation)
@@ -62,6 +44,8 @@ def apply_standarization(data,info):
     for i in range(len(data)):
         lap.append(data[i][0])
         tire_age.append(data[i][2])
+    lap = np.array(lap, dtype=float)
+    tire_age = np.array(tire_age, dtype=float)
     lap_standard = standarization(lap,info["lap_mean"],info["lap_deviation"])
     tire_age_standard = standarization(tire_age,info["tire_age_mean"],info["tire_age_deviation"])
 
