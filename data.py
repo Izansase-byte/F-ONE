@@ -17,6 +17,8 @@ def data(stints,laps):
     laps_read = list(csv.DictReader(laps))
     stints_read = list(csv.DictReader(stints))
     for row in laps_read:
+        soft = 0
+        medium = 0
         lap_time = float(row['duration_sector_1']) + float(row['duration_sector_2']) + float(row['duration_sector_3'])
         lap_time = round(lap_time, 3)
         lap = int(row['lap_number'])
@@ -30,41 +32,32 @@ def data(stints,laps):
                 break
         compound_lap = lap - lap_starts + compound_original_age
         compound_original_age = 0
+        if tire_compound == "SOFT":
+            soft = 1
+            medium = 0
+        elif tire_compound == "MEDIUM":
+            soft = 0
+            medium = 1
+        else:
+            soft = 0
+            medium = 0
         if lap_starts != lap and lap_ends != lap :
             print(f"Lap: {lap} | Tire Compound: {tire_compound} | Tire age: {compound_lap} | Lap time: {lap_time}")
-            proccessed_laps.append([lap, tire_compound, compound_lap, lap_time])
-    x = np.array(proccessed_laps)
+            proccessed_laps.append([lap, soft, medium, compound_lap, lap_time])
+    x = np.array(proccessed_laps, dtype=float)
     stints.close()
     laps.close()
     return x
 
 def filter_laps(lap_info,max_dif):
-    if not lap_info:
+    if len(lap_info) == 0:
         raise ValueError("Cannot filter a empty list")
         
-    proccessed_laps = []
-    lap_times = []
-    median = 0
-    for i in range(len(lap_info)):
-        lap_times.append(lap_info[i][3])
-    lap_times.sort()
-    if len(lap_times) % 2 != 0:
-        median = lap_times[int(round(len(lap_times) / 2,1))]
-    elif len(lap_times) % 2 == 0:
-        median = lap_times[int(round(len(lap_times) / 2,1))] + lap_times[int(round(len(lap_times) / 2)) -1]
-        median = median / 2
-    if median <= 0:
-        raise ValueError("Error: The median lap time cannot be less than 0")
-    for i in range(len(lap_times)):
-        dif = abs(lap_info[i][3] - median)
-        dif = dif / median
-        dif = dif * 100
-        if dif <= max_dif:
-            proccessed_laps.append(lap_info[i])
-        if len(proccessed_laps) == 0:
-            raise ValueError("Error: The filter emptied the list")
-        if max_dif <= 0:
-            raise ValueError("It needs to have different laps")
+    lap_times = lap_info[:, 4]
+    median =  np.median(lap_times)
+    dif = np.abs(lap_times - median) / median * 100
+    mask = dif <= max_dif
+    proccessed_laps = lap_info[mask]
     return proccessed_laps
 
 def split_data(lap_info,train_ratio):
@@ -81,9 +74,7 @@ def split_data(lap_info,train_ratio):
         raise ValueError("Error: The training list is empty")
     elif split >= len(lap_info):
         raise ValueError("Error: The test list is empty")
-    for i in range(len(lap_info)):
-        if i < split:
-            train_data.append(lap_info[i])
-        else:
-            test_data.append(lap_info[i])
+    split = int(len(lap_info) * train_ratio)
+    train_data = lap_info[:split]
+    test_data = lap_info[split:]
     return train_data, test_data

@@ -1,20 +1,16 @@
 from model import model
 from metrics import mse,mae,rmse,r_squared
 
+import numpy as np
+
 def baseline(train_data,test_data):
-    x = 0
-    predictions = []
-    for i in range(len(train_data)):
-        x = x + train_data[i][3]
-    x = x / len(train_data)
-    for i in range(len(test_data)):
-        predictions.append(x)
+    predictions = np.mean(train_data[:,-1])
     return predictions
 
 def evaluate(train_data,test_data,weight,bias):
-    real = []
-    for i in range(len(test_data)):
-        real.append(test_data[i][3])
+
+    real = test_data[:, -1]
+    
     predictions = model(weight,bias,test_data)
     base = baseline(train_data,test_data)
     model_mse = mse(real,predictions)

@@ -1,6 +1,8 @@
 import os
 import time
 
+import numpy as np
+
 import cli
 import visualization
 from data import data, filter_laps, split_data
@@ -61,13 +63,14 @@ def main():
             weight = parameters["weight"]
             bias = parameters["bias"]
             lap_info = []
-            if arguments.soft == 1:
-                tire_compound = "SOFT"
-            elif arguments.medium == 1:
-                tire_compound = "MEDIUM"
-            else:
-                tire_compound = "HARD"
-            lap_info.append([arguments.lap, tire_compound, arguments.age])
+            
+            lap_info = np.array([[
+                arguments.lap,
+                int(arguments.soft),
+                int(arguments.medium),
+                arguments.age,
+            ]], dtype=float)
+            
             lap_info = apply_standarization(lap_info, info)
 
             lap = model(weight, bias, lap_info)

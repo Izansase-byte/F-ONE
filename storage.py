@@ -1,11 +1,13 @@
 import json
 
+import numpy as np
+
 
 def save_parameters(weight,bias,learning_rate,epochs,train_laps,train_mse,version,file,file2,info):
 
     with open(file, 'w') as file:
         parameters = {
-            "weight": weight,
+            "weight": weight.tolist(),
             "bias": bias,
             "learning_rate": learning_rate,
             "epochs": epochs,
@@ -21,6 +23,7 @@ def save_parameters(weight,bias,learning_rate,epochs,train_laps,train_mse,versio
 def load_parameters(file):
     with open(file, 'r') as file:
         parameters = json.load(file)
+        parameters["weight"] = np.array(parameters["weight"], dtype=float)
 
     return parameters
 
