@@ -38,8 +38,8 @@ def apply_standarization(data,info):
     lap = []
     tire_age = []
     data2 = [] 
-    lap = data(data[:,0])
-    tire_age = data(data[:,3])
+    lap = data[:,0]
+    tire_age = data[:,3]
     lap = np.array(lap, dtype=float)
     tire_age = np.array(tire_age, dtype=float)
     lap_standard = standarization(lap,info["lap_mean"],info["lap_deviation"])

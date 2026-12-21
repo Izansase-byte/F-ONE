@@ -1,7 +1,9 @@
 import matplotlib.pyplot as plt
+import numpy as np
 
 import model
-from preprocessing import full_data_standarization
+from preprocessing import apply_standarization, full_data_standarization
+
 
 def ax_loss(loss_history, ax):
     ax.plot(loss_history, label="Training Loss")
@@ -13,25 +15,23 @@ def ax_loss(loss_history, ax):
     ax.grid(True)
 
 
-def ax_regression(lap_info, weight, bias, ax):
-    soft_age = []
-    soft_time = []
-    medium_age = []
-    medium_time = []
-    hard_age = []
-    hard_time = []
-    info = []
-    for i in range(len(lap_info)):
-        if lap_info[i][1] == "SOFT":
-            soft_age.append(lap_info[i][2])
-            soft_time.append(lap_info[i][3])
-        if lap_info[i][1] == "MEDIUM":
-            medium_age.append(lap_info[i][2])
-            medium_time.append(lap_info[i][3])
-        if lap_info[i][1] == "HARD":
-            hard_age.append(lap_info[i][2])
-            hard_time.append(lap_info[i][3])
+def ax_regression(lap_info, weight, bias, info,ax):
+    
+    soft = lap_info[lap_info[:,1] == 1]
 
+    medium = lap_info[lap_info[:,2] == 1]
+
+    hard = lap_info[(lap_info[:,1] == 0) & (lap_info[:,2] == 0)]
+
+    soft_age = soft[:,3]
+    soft_time = soft[:,4]
+
+    medium_age = medium[:,3]
+    medium_time = medium[:,4]
+
+    hard_age = hard[:,3]
+    hard_time = hard[:,4]
+    
     fixed_lap = 30
 
     for compound, ages, color in [
@@ -39,18 +39,16 @@ def ax_regression(lap_info, weight, bias, ax):
         ("MEDIUM", medium_age, "gold"),
         ("HARD", hard_age, "black"),
     ]:
-        if not ages:
+        if len(ages) == 0:
             continue
 
         x = [min(ages), max(ages)]
 
-        samples = [[fixed_lap, compound, age, 0] for age in x]
+        samples = np.array([[fixed_lap, int(compound == "SOFT"),int(compound == "MEDIUM"), age, 0] for age in x], dtype= float)
 
-        samples = full_data_standarization(samples)
+        samples = apply_standarization(samples,info)
 
-
-
-        y = model.model(weight, bias, samples[0])
+        y = model.model(weight, bias, samples)
 
         ax.plot(x, y, color=color, label=f"{compound} regression")
     ax.set_title("F-ONE - MULTIPLE LINEAR REGRESSION")
@@ -66,9 +64,8 @@ def ax_regression(lap_info, weight, bias, ax):
 def ax_predictions(real, predictions, base, ax):
     lap_length = []
     real_lap_times = []
-    for i in range(len(predictions)):
-        real_lap_times.append(real[i][3])
-        lap_length.append(real[i][0])
+    real_lap_times = real[:,-1]
+    lap_length = real[:,0]
     ax.plot(lap_length, real_lap_times, label="Real Lap Time", color="blue")
     ax.plot(lap_length, predictions, label="Predicted Lap Time", color="red")
     ax.plot(lap_length, base, label="BaseLine Lap Time", color="green")
@@ -80,13 +77,9 @@ def ax_predictions(real, predictions, base, ax):
 
 
 def ax_residuals(real, predictions, base, ax):
-    lap_numbers = []
-    model_errors = []
-    base_errors = []
-    for i in range(len(real)):
-        lap_numbers.append(real[i][0])
-        model_errors.append(predictions[i] - real[i][3])
-        base_errors.append(base[i] - real[i][3])
+    lap_numbers = real[:, 0]
+    model_errors = predictions - real[:, -1]
+    base_errors = base - real[:, -1]
     ax.scatter(lap_numbers, model_errors, color="red", label="Model")
     ax.scatter(lap_numbers, base_errors, color="green", label="Base")
     ax.axhline(y=0, color="black", linestyle="--")
@@ -97,10 +90,10 @@ def ax_residuals(real, predictions, base, ax):
     ax.grid(True)
 
 
-def dashboard(loss_history, train_data, test_data, weight, bias, predictions, base):
+def dashboard(loss_history, train_data, test_data, weight, bias, predictions, base,info):
     fig, axes = plt.subplots(2, 2, figsize=(14, 9))
     ax_loss(loss_history, axes[0, 0])
-    ax_regression(train_data, weight, bias, axes[0, 1])
+    ax_regression(train_data, weight, bias,info, axes[0, 1,])
     ax_predictions(test_data, predictions, base, axes[1, 0])
     ax_residuals(test_data, predictions, base, axes[1, 1])
     fig.suptitle("F-ONE - DASHBOARD")
