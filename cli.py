@@ -53,8 +53,8 @@ def parse_arguments():
         type = int
     )
 
-    train_parser.add_argument(
-        "--min-delta",
+    parser.add_argument(
+        "--min_delta",
         default=0.0000001,
         type = float
     )

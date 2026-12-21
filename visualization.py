@@ -68,7 +68,12 @@ def ax_predictions(real, predictions, base, ax):
     lap_length = real[:,0]
     ax.plot(lap_length, real_lap_times, label="Real Lap Time", color="blue")
     ax.plot(lap_length, predictions, label="Predicted Lap Time", color="red")
-    ax.plot(lap_length, base, label="BaseLine Lap Time", color="green")
+    ax.axhline(
+        y=base,
+        label="Baseline Lap Time",
+        color="green",
+        linestyle="--"
+    )
     ax.set_title("F-ONE - PREDICTIONS")
     ax.set_xlabel("Lap")
     ax.set_ylabel("Lap Time (seconds)")
